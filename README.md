@@ -1,0 +1,19 @@
+# Errand — an autonomous AI shopping agent
+
+*Product & architecture design package — August 2026*
+
+**Errand** turns a one-sentence request — *"65W USB-C GaN charger under $30, here by Friday"* — into a completed online purchase: it searches across stores, compares true landed cost (price + shipping + tax) and delivery speed, builds the cart, fills checkout, and stops at the final Pay button for the user to confirm (autonomous payment arrives later, behind hard spending caps).
+
+## Design documents
+
+| Doc | Contents |
+|---|---|
+| [00 — Executive Summary](docs/00-executive-summary.md) | Assumptions, strategic recommendation, decision TL;DR |
+| [01 — Market Research & Competitive Analysis](docs/01-market-research.md) | Landscape (platform agents, startups, OSS frameworks, commerce protocols), architectural approach comparison |
+| [02 — Buy vs. Build Analysis](docs/02-buy-vs-build.md) | Layer-by-layer buy/build matrix and strategic recommendation |
+| [03 — MVP Scope & System Architecture](docs/03-mvp-scope-and-architecture.md) | Hyper-focused MVP definition, user flow, full system architecture, safety design, success metrics |
+| [04 — Roadmap & Implementation Plan](docs/04-roadmap-and-implementation-plan.md) | MVP → v1.0 → v2.0 roadmap; Sprint 1–2 task breakdown, repo structure, dependencies, risks |
+
+## The strategy in one paragraph
+
+Platform giants are building agentic checkout *inside their own funnels* (OpenAI Instant Checkout, Google AP2, Amazon Buy-for-Me, Perplexity). The defensible position for a new entrant is the **user-side agent**: loyal to the buyer's context and budget, comparing honestly *across* funnels — especially the independent long tail those funnels under-serve. We build thin and buy deep: own the errand orchestration, commerce logic, and trust UX; adopt open-source browser automation (Stagehand), hosted browsers (Browserbase), and search APIs (SerpAPI); and treat emerging commerce protocols (ACP/AP2) as checkout adapters, not bets. MVP wedge: Shopify storefronts × electronics accessories × guest checkout × stop-before-payment — one perfect errand, eight weeks.
