@@ -13,7 +13,8 @@ Everything in [doc 03](./03-mvp-scope-and-architecture.md). Shopify-only, electr
 | Theme | Features |
 |---|---|
 | Autonomous payment (opt-in) | Single-use virtual cards (Stripe Issuing or Lithic) funded per-errand with a hard cap = approved total + 5% buffer. Agent completes payment only when user has pre-approved *this errand* with *this cap*. Card dies after one authorization — structural spending limit, not a prompt-level promise. |
-| Merchant breadth | Add 2–3 more structured surfaces: WooCommerce adapter, BigCommerce adapter, and **ACP-enabled merchants via API checkout** (no browser needed where the Agentic Commerce Protocol is live — cheaper, faster, sanctioned). |
+| Merchant breadth | Add 2–3 more structured surfaces: WooCommerce adapter, BigCommerce adapter, **Shopify Checkout MCP as it exits preview**, and **ACP/UCP-enabled merchants via API checkout** (no browser needed where protocols are live — cheaper, faster, sanctioned). |
+| Agent identity | Register **Web Bot Auth** signed-agent identity (Ed25519 keys, JWKS directory) so gatekeepers (Cloudflare, DataDome Agent Trust, AWS/Akamai/Vercel) classify us as a legitimate user-directed agent — table stakes after Cloudflare's Sept 2026 default-block regime. |
 | Category breadth | Home goods, pet supplies, packaged CPG — still spec-comparable, still low fit-risk. |
 | Preference learning | Post-errand feedback loop ("was this a good pick?") updates structured prefs; brand/store affinity model per user. |
 | Price watching | "Buy when it drops under $X" — scheduled re-checks with notification + one-tap execute. |
@@ -65,7 +66,7 @@ errand/
 | 1.2 | Core schemas | `ErrandSpec` (category, constraints, budget, deadline), `Candidate`, `LandedCost` (item, ship, tax-est, total, eta) — Zod schemas shared FE/BE | 1d |
 | 1.3 | `intent.parse` tool | Claude structured-output call: NL prompt + stored prefs → `ErrandSpec`; ambiguity detection → clarifying question path | 2d |
 | 1.4 | `products.search` tool | SerpAPI Google Shopping integration; Shopify-store detection (headers/asset probe/`/products.json`); result normalization | 3d |
-| 1.5 | `shopify.catalog` tool | Product JSON fetch (variants, price, availability), shipping-policy page fetch + LLM extraction of rates/thresholds | 3d |
+| 1.5 | `shopify.catalog` tool | **Storefront MCP client** for enrolled stores (live price/variants/availability) + product JSON fallback; shipping-policy page fetch + LLM extraction of rates/thresholds | 3d |
 | 1.6 | `rank.candidates` | Deterministic scorer (landed cost, ETA vs deadline, spec match, trust heuristics) + Claude-written rationale per finalist | 2d |
 | 1.7 | CLI demo | `errand run "65W usb-c charger under $30"` → printed top-3 comparison table. **Sprint-1 demo artifact.** | 1d |
 | 1.8 | Eval harness v0 | 25 golden prompts → expected constraint extraction; 10 recorded search fixtures → ranking regression tests | 2d |
@@ -92,6 +93,7 @@ errand/
 | Dependency | Purpose | Cost note |
 |---|---|---|
 | Anthropic API (Claude Sonnet + Haiku tiers) | Intent parsing, ranking rationale, DOM fallback, extraction | Primary variable cost; budget ~$0.05–0.20/errand at MVP traffic |
+| Shopify Storefront MCP | Sanctioned catalog/cart access to enrolled stores | Free |
 | Stagehand (OSS) + Playwright | Browser automation core | Free (self-hosted logic) |
 | Browserbase | Hosted sessions, live view, recordings | ~$0.10–0.30/checkout run; dev tier initially |
 | SerpAPI (Google Shopping engine) | Product search aggregation | ~$75–150/mo dev tier |

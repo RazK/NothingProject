@@ -18,7 +18,7 @@ The fastest path to a working, demoable, learnable product is **not** "shop anyw
 
 | Decision | Choice | Rationale |
 |---|---|---|
-| Merchant surface | **Shopify-powered storefronts only** | Millions of merchants share one structural template: predictable product pages, a public `/products/{handle}.json` endpoint on most stores, a uniform `/cart/add` mechanism, and a near-identical checkout flow. One adapter covers an enormous long tail. Shopify is also strategically *pro-agent* (agentic checkout partnerships, Catalog API), so we build with the grain of the platform, not against it. |
+| Merchant surface | **Shopify-powered storefronts only** | Millions of merchants share one structural template: predictable product pages, public product JSON on most stores, a uniform `/cart/add` mechanism, and a near-identical checkout flow. One adapter covers an enormous long tail. Decisively: Shopify turned **Agentic Storefronts on by default for eligible US merchants (Mar 2026, ~5.6M stores)** and ships official MCP servers (Storefront, Customer Account, Checkout-preview) — sanctioned, structured agent access. We build with the grain of the platform, not against it. |
 | Category | **Consumer-electronics accessories** (chargers, cables, hubs, cases, mounts, stands) | Commodity-like and spec-comparable (wattage, ports, length, compatibility) — the agent's cost/speed comparison is genuinely valuable. No fit/size/taste risk. AOV $15–$80 keeps failure cost low. |
 | Checkout depth | **Fill everything, stop at final payment/review step** | Highest-trust default; sidesteps card storage, PCI scope, and payment liability for MVP. Autonomous payment is a v1.0 feature behind explicit opt-in + spending caps. |
 | Accounts on merchant sites | **Guest checkout only** | No credential vaulting, no login automation, no 2FA handling in MVP. |
@@ -86,7 +86,7 @@ flowchart TB
     subgraph Tools["Tool Layer detail"]
         T1[intent.parse]
         T2[products.search<br/>Google Shopping API]
-        T3[shopify.productJson<br/>+ shipping policy fetch]
+        T3[shopify.catalog<br/>Storefront MCP + product JSON<br/>+ shipping policy fetch]
         T4[rank.candidates]
         T5[checkout.execute<br/>browser worker]
     end
@@ -120,6 +120,8 @@ flowchart TB
 
 **Agent Orchestrator — a thin, explicit state machine, not a free-roaming agent.** Each errand moves through typed states: `PARSING → SEARCHING → RANKING → AWAITING_CHOICE → CHECKOUT_RUNNING → AWAITING_PAYMENT → DONE/FAILED/HANDED_OFF`. Claude is called *inside* states (parse intent, write ranking rationale, resolve ambiguous DOM), but state transitions are deterministic code. This keeps behavior debuggable, resumable, and cheap — the LLM reasons; the state machine governs.
 
+**Execution hierarchy — structured first, browser second, vision last.** Where a store is enrolled in Shopify's agentic surfaces, catalog and cart operations go through the **Storefront MCP server** (sanctioned API calls — fast, free, live prices). Shopify's Checkout MCP is still in preview; as it matures it becomes the primary checkout adapter and the browser path below demotes to fallback. Until then, checkout fill runs in the browser.
+
 **Browser automation — Stagehand (TypeScript, Playwright-based) with a deterministic-first Shopify adapter.**
 - *Deterministic path (95% target):* Shopify structure is known — `POST /cart/add.js`, navigate to `/checkout`, fill fields by stable selectors/autocomplete attributes, select cheapest-qualifying shipping rate, land on review page. Fast, cheap, reliable.
 - *AI fallback path:* when a themed store deviates (custom checkout apps, variant pickers, popups), Stagehand's `act()`/`extract()` primitives let the LLM resolve the step, and the resolved action is **cached** ("self-healing selectors") so the next run on that store is deterministic again.
@@ -127,7 +129,9 @@ flowchart TB
 
 **Hosted browsers — Browserbase.** Gives us session recording, live view URLs (the trust feature above), residential-quality egress, and zero browser-fleet ops. Dev mode runs local Playwright headful.
 
-**Search/aggregation — API-first, not crawling.** Google Shopping results via SerpAPI (or Exa as secondary), filtered/enriched to Shopify-hosted merchants (detectable via response headers / `cdn.shopify.com` assets / `/products.json` probe). Per-finalist enrichment reads the store's public product JSON and shipping-policy page. We do **not** scrape search engines or merchants outside documented/public endpoints and normal page loads.
+**Search/aggregation — API-first, not crawling.** Google Shopping results via SerpAPI (or Exa as secondary) for discovery breadth, filtered/enriched to Shopify-hosted merchants (detectable via response headers / `cdn.shopify.com` assets / `/products.json` probe). Per-finalist enrichment prefers **Storefront MCP** (live price, variants, availability) and falls back to the store's public product JSON plus shipping-policy page. We do **not** scrape search engines or merchants outside documented/public endpoints and normal page loads.
+
+**Agent identity — declared, not disguised.** All agent traffic carries **Web Bot Auth** signed-agent identity (Ed25519 key pair, `Signature-Agent` header) — the IETF-track standard already honored by Cloudflare, AWS, Akamai, and Vercel, which reduces CAPTCHA friction for registered agents and puts us in the "legitimate agent" lane that gatekeepers (Cloudflare's Sept 2026 classification regime, DataDome Agent Trust) are actively building.
 
 **Ranking — deterministic scoring + LLM rationale.** Score = weighted (landed cost, delivery ETA vs deadline, spec match, merchant trust heuristics: domain age, review presence, return policy found, HTTPS/checkout sanity). Claude writes the human-readable "why we picked this" and flags spec mismatches; it does not invent the arithmetic.
 
