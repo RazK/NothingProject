@@ -29,6 +29,7 @@ Every major player builds **funnel-side** — optimizing within its own distribu
 | Buy/adopt | Stagehand (browser engine) · Browserbase (browser infra) · SerpAPI (discovery) · Shopify Storefront MCP (catalog/cart) · Claude API (reasoning) |
 | Execution hierarchy | **Protocol/API first** (Shopify MCP, ACP/UCP as adoption arrives) → DOM automation fallback → vision as last-resort technique. Blocked ≠ bypass; blocked = handoff. |
 | MVP wedge | Shopify storefronts × consumer-electronics accessories × guest checkout × **stop before Pay** × US-only — 8 weeks to beta |
+| UX contract | **One pick + one backup** (never a list) · ≤2 quick questions · user fills zero forms · agent raises its hand immediately when blocked |
 | v1.0 | Opt-in autonomous payment via capped single-use virtual cards; WooCommerce/BigCommerce/ACP adapters; price-watching |
 | v2.0 | Protocol-native (ACP/AP2/UCP), proactive replenishment, returns/aftercare, mobile + extension; marketplaces via partnership only |
 | North-star metric | Errand success rate (user-approved, correct-total checkout reached); trust proxy = 14-day repeat usage |

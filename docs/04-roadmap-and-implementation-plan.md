@@ -68,7 +68,7 @@ errand/
 | 1.4 | `products.search` tool | SerpAPI Google Shopping integration; Shopify-store detection (headers/asset probe/`/products.json`); result normalization | 3d |
 | 1.5 | `shopify.catalog` tool | **Storefront MCP client** for enrolled stores (live price/variants/availability) + product JSON fallback; shipping-policy page fetch + LLM extraction of rates/thresholds | 3d |
 | 1.6 | `rank.candidates` | Deterministic scorer (landed cost, ETA vs deadline, spec match, trust heuristics) + Claude-written rationale per finalist | 2d |
-| 1.7 | CLI demo | `errand run "65W usb-c charger under $30"` → printed top-3 comparison table. **Sprint-1 demo artifact.** | 1d |
+| 1.7 | CLI demo | `errand run "usb-c charger under $30"` → printed pick + backup with landed costs. **Sprint-1 demo artifact.** | 1d |
 | 1.8 | Eval harness v0 | 25 golden prompts → expected constraint extraction; 10 recorded search fixtures → ranking regression tests | 2d |
 
 **Sprint 1 exit:** prompt → correct, explainable top-3 comparison with landed cost, in <60s, on 25-prompt eval ≥80% constraint accuracy.
@@ -81,7 +81,7 @@ errand/
 | 2.2 | Shopify checkout adapter (deterministic path) | `cart/add.js` → checkout nav → contact/address fill → shipping-rate select → stop at review; screenshots at each state | 4d |
 | 2.3 | AI fallback + action cache | Stagehand `act()` fallback on selector failure; per-domain resolved-action cache table | 3d |
 | 2.4 | Orchestrator state machine | Errand states, persistence, resumability; wire tools from Sprint 1 + checkout runner | 3d |
-| 2.5 | Web UI v0 | Auth, chat thread, comparison cards, live-session iframe with take-over button, final-total confirmation screen | 4d |
+| 2.5 | Web UI v0 | Auth, chat thread, pick card (+collapsed backup), quick-question taps, live-session iframe with take-over button, final-total confirmation screen | 4d |
 | 2.6 | Profile store | Shipping profile CRUD with field-level encryption (AES-GCM, KMS-held key); preferences store | 2d |
 | 2.7 | Checkout eval suite | Run adapter against 20 diverse live Shopify stores (test/abandoned carts only — no purchases); measure review-page reach rate; triage failures into deterministic-path fixes vs fallback coverage | 3d |
 | 2.8 | Audit log + anomaly guards | Event log per run; price-drift pause; CAPTCHA → handoff flow | 2d |

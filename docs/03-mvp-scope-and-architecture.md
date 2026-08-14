@@ -12,7 +12,16 @@ The fastest path to a working, demoable, learnable product is **not** "shop anyw
 
 ### MVP one-liner
 
-> *"Tell Errand what you need — 'a 65W USB-C GaN charger under $30, here by Friday' — and it searches across independent online stores, compares true landed cost (price + shipping + tax) and delivery speed, picks the best option with you, and fills the checkout to the final review page. You press Pay."*
+> *"Tell Errand what you need — 'a USB charger for my Android, under $30' — and it searches across independent online stores, asks at most a couple of quick questions, compares true landed cost (price + shipping + tax) and delivery speed, hands you **one best pick** (with one backup), and fills the checkout to the final review page. You press Pay."*
+
+### Product principles — the copilot contract
+
+These four rules define the UX and override any feature that conflicts with them:
+
+1. **One pick, one backup — never a salad bar.** The agent decides; the user approves. Ranked lists of options are a failure of the product's job, not a feature. The full candidate set stays available behind a "show your work" disclosure for the curious, but the default surface is a single recommendation.
+2. **At most two quick questions, only when the answer changes the outcome.** ("USB-C or micro-USB?" changes the outcome. "Any brand preference?" does not — preferences come from the profile.) Multiple-choice taps, never open-ended forms.
+3. **The user never fills a form.** Address, contact, sizes, defaults live in the profile; the agent fills every field. If the agent needs data it doesn't have, that's a one-time profile question, stored forever after.
+4. **When stuck, raise a hand immediately.** Blocked store, weird checkout, ambiguous total — the agent says "I can't finish this one" and hands over a link + summary within seconds, rather than burning the user's time. Honest failure is a feature; silent flailing is the firing offense.
 
 ### Scope decisions (and why)
 
@@ -50,8 +59,8 @@ sequenceDiagram
     S-->>A: 30–50 raw candidates
     A->>S: Fetch product JSON + shipping policy per finalist store
     A->>A: Rank by landed cost, delivery ETA, merchant trust score
-    A-->>W: Top 3 recommendations (price, shipping, tax est., ETA, why-picked)
-    U->>W: Picks option #2 (or edits constraints → re-rank)
+    A-->>W: ONE pick + one backup (landed cost, ETA, one-line why)
+    U->>W: Taps "Go" (or one quick clarifying answer first)
     A->>B: Execute checkout run (product URL, qty, shipping profile)
     B->>M: Add to cart → open checkout → fill contact + address → select shipping
     M-->>B: Final review page (order total confirmed)
@@ -116,7 +125,7 @@ flowchart TB
 
 ### 3.1 Component decisions
 
-**Frontend — Next.js (Vercel).** Chat-first UI with three surfaces: (1) conversation, (2) comparison cards (top-3 candidates with landed-cost breakdown and "why picked"), (3) live checkout view (Browserbase session iframe) with a prominent pause/take-over control. No mobile app in MVP; responsive web.
+**Frontend — Next.js (Vercel).** Chat-first UI with three surfaces: (1) conversation (including the ≤2 quick-question taps), (2) the pick card — one recommendation with landed-cost breakdown, one-line rationale, and a collapsed backup + "show your work" disclosure, (3) live checkout view (Browserbase session iframe) with a prominent pause/take-over control. No mobile app in MVP; responsive web.
 
 **Agent Orchestrator — a thin, explicit state machine, not a free-roaming agent.** Each errand moves through typed states: `PARSING → SEARCHING → RANKING → AWAITING_CHOICE → CHECKOUT_RUNNING → AWAITING_PAYMENT → DONE/FAILED/HANDED_OFF`. Claude is called *inside* states (parse intent, write ranking rationale, resolve ambiguous DOM), but state transitions are deterministic code. This keeps behavior debuggable, resumable, and cheap — the LLM reasons; the state machine governs.
 

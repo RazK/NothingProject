@@ -2,7 +2,7 @@
 
 *Product & architecture design package — August 2026*
 
-**Errand** turns a one-sentence request — *"65W USB-C GaN charger under $30, here by Friday"* — into a completed online purchase: it searches across stores, compares true landed cost (price + shipping + tax) and delivery speed, builds the cart, fills checkout, and stops at the final Pay button for the user to confirm (autonomous payment arrives later, behind hard spending caps).
+**Errand** turns a one-sentence request — *"USB charger for my Android, under $30"* — into a ready-to-pay checkout: it searches across stores, asks at most two quick questions, compares true landed cost (price + shipping + tax) and delivery speed, hands you **one best pick** (plus one backup — never a wall of options), fills the checkout from your saved profile, and stops at the Pay button for you to confirm (autonomous payment arrives later, behind hard spending caps). If it gets blocked, it raises its hand immediately with a link instead of wasting your time.
 
 ## Design documents
 
